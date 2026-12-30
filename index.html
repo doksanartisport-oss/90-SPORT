@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#060b14" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>90+SPORT — Profesyonel Futbol Platformu</title>
+  <style>
+    :root {
+      --bg: #060b14;
+      --surface: #0d1626;
+      --surface-2: #132038;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #06b6d4;
+      --blue: #3b82f6;
+      --purple: #8b5cf6;
+      --live: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+    body.light {
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --border: rgba(15, 23, 42, 0.12);
+      --text: #0f172a;
+      --muted: #475569;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-size: 13px;
+      overflow-x: hidden;
+    }
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding-bottom: 84px;
+      position: relative;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--bg) 90%, transparent);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.4px;
+    }
+    .brand-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 14px;
+      position: relative;
+    }
+    .dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--live);
+    }
+    .h-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 8px 0 2px;
+    }
+    .h-scroll::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip.active {
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      color: #fff;
+      border-color: transparent;
+    }
+    .content { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .notice {
+      background: color-mix(in srgb, var(--purple) 14%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--purple) 35%, transparent);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 11.5px;
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .league-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .league-head {
+      width: 100%;
+      background: var(--surface-2);
+      border: 0;
+      color: var(--text);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .match-row {
+      display: grid;
+      grid-template-columns: 56px 1fr 28px;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .match-status {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .match-status.live { color: var(--live); }
+    .teams { display: flex; flex-direction: column; gap: 5px; }
+    .team-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+    .team-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .crest {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 9px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .team-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+    .score { font-weight: 800; min-width: 16px; text-align: right; }
+    .star-btn {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 2px;
+    }
+    .star-btn.active { color: var(--warn); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+    .card-title { font-weight: 800; font-size: 13.5px; margin: 0 0 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .kpi {
+      background: var(--surface-2);
+      border-radius: 11px;
+      padding: 10px;
+      border: 1px solid var(--border);
+    }
+    .kpi .lbl { font-size: 11px; color: var(--muted); }
+    .kpi .val { font-size: 16px; font-weight: 800; margin-top: 2px; }
+    .bar-wrap { margin: 8px 0; }
+    .bar-labels { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 4px; }
+    .bar { height: 7px; border-radius: 999px; background: var(--surface-2); overflow: hidden; display: flex; }
+    .bar > i { display: block; height: 100%; }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    th, td { padding: 7px 5px; border-bottom: 1px solid var(--border); text-align: center; }
+    th:nth-child(2), td:nth-child(2) { text-align: left; }
+    .zone-ucl { border-left: 3px solid var(--cyan); }
+    .zone-uel { border-left: 3px solid var(--purple); }
+    .zone-rel { border-left: 3px solid var(--danger); }
+    .pct {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 11px;
+      background: color-mix(in srgb, var(--cyan) 18%, transparent);
+      color: var(--cyan);
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 540px;
+      background: color-mix(in srgb, var(--surface) 95%, transparent);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px calc(8px + env(safe-area-inset-bottom));
+      z-index: 40;
+    }
+    .nav-btn {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--cyan); }
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      z-index: 60;
+      display: none;
+    }
+    .backdrop.open { display: block; }
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(82vw, 320px);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      z-index: 70;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .drawer.open { transform: translateX(0); }
+    .menu-cat { font-size: 10.5px; font-weight: 800; color: var(--cyan); margin: 14px 0 6px; letter-spacing: 0.6px; }
+    .menu-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      color: var(--text);
+      padding: 9px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+    .menu-item:hover { background: var(--surface-2); }
+    .sheet {
+      position: fixed;
+      left: 50%;
+      transform: translate(-50%, 100%);
+      bottom: 0;
+      width: 100%;
+      max-width: 540px;
+      max-height: 84dvh;
+      background: var(--surface);
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      border: 1px solid var(--border);
+      z-index: 80;
+      padding: 14px;
+      overflow-y: auto;
+      transition: transform 0.22s ease;
+    }
+    .sheet.open { transform: translate(-50%, 0); }
+    .select, .input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12.5px;
+    }
+    .row-flex { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .muted { color: var(--muted); font-size: 11.5px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <button class="icon-btn" id="openMenuBtn" aria-label="Menü">☰</button>
+          <span class="brand-badge">90+</span>
+          <span>90+SPORT</span>
+        </div>
+        <div class="row-flex">
+          <button class="icon-btn" id="searchBtn" aria-label="Ara">🔍</button>
+          <button class="icon-btn" id="notifBtn" aria-label="Bildirimler">🔔<span class="dot"></span></button>
+          <button class="icon-btn" id="themeBtn" aria-label="Tema">🌗</button>
+        </div>
+      </div>
+      <div class="h-scroll" id="dateStrip"></div>
+      <div class="h-scroll" id="leagueStrip"></div>
+    </header>
+
+    <main class="content" id="viewRoot"></main>
+
+    <nav class="bottom-nav" aria-label="Alt Navigasyon">
+      <button class="nav-btn active" data-tab="matches"><span>⚽</span><span>Maçlar</span></button>
+      <button class="nav-btn" data-tab="ai"><span>🤖</span><span>Yapay Zekâ</span></button>
+      <button class="nav-btn" data-tab="leagues"><span>🏆</span><span>Ligler</span></button>
+      <button class="nav-btn" data-tab="transfers"><span>🔁</span><span>Transfer</span></button>
+      <button class="nav-btn" data-tab="highlights"><span>📰</span><span>Öne Çıkanlar</span></button>
+    </nav>
+  </div>
+
+  <div class="backdrop" id="backdrop"></div>
+
+  <aside class="drawer" id="drawer">
+    <div class="row-flex">
+      <strong>Menü — 90+SPORT</strong>
+      <button class="icon-btn" id="closeDrawerBtn">✕</button>
+    </div>
+    <div id="drawerContent"></div>
+  </aside>
+
+  <section class="sheet" id="sheet" aria-live="polite"></section>
+
+  <script>
+    const STORAGE_KEY = 'sport90plus_state_v1';
+    const API_BASE = 'https://sportscore.com/api/v1';
+
+    const DEFAULT_STATE = {
+      tab: 'matches',
+      dateIdx: 1,
+      leagueFilter: 'all',
+      theme: 'dark',
+      collapsedLeagues: {},
+      favorites: { matches: ['m1'], teams: ['Galatasaray'], players: [] },
+      aiMatchId: 'm1',
+      transferTab: 'Borsa',
+      selectedClub: 'Galatasaray',
+      leagueCountry: 'Türkiye',
+      leagueName: 'Süper Lig',
+      leagueSeason: '2026/27',
+      leagueSubTab: 'Puan durumu',
+      notifPrefs: { kickoff: true, goal: true, fulltime: true, transfer: true, playerNews: true }
+    };
+
+    const DATA = {
+      leagues: [
+        { id: 'sl', name: 'Süper Lig', country: 'Türkiye', zone: 'TR' },
+        { id: 'pl', name: 'Premier League', country: 'İngiltere', zone: 'ENG' },
+        { id: 'll', name: 'La Liga', country: 'İspanya', zone: 'ESP' },
+        { id: 'sa', name: 'Serie A', country: 'İtalya', zone: 'ITA' },
+        { id: 'bl', name: 'Bundesliga', country: 'Almanya', zone: 'GER' },
+        { id: 'ucl', name: 'Avrupa Kupaları', country: 'UEFA', zone: 'EUR' }
+      ],
+      matches: [
+        {
+          id: 'm1', leagueId: 'sl', dateIdx: 1, status: 'LIVE', minute: "67'", time: '20:00',
+          home: 'Galatasaray', away: 'Fenerbahçe', homeScore: 2, awayScore: 1, ht: '1-1',
+          stats: { poss: [54, 46], shots: [13, 9], sot: [6, 4], corners: [7, 5], fouls: [11, 13], offsides: [2, 3] },
+          events: [
+            { min: "14'", type: '⚽', text: 'Gol — Galatasaray (İLK YARI)' },
+            { min: "38'", type: '⚽', text: 'Gol — Fenerbahçe' },
+            { min: "59'", type: '🟨', text: 'Sarı Kart — Orta Saha' },
+            { min: "67'", type: '⚽', text: 'Gol — Galatasaray' }
+          ],
+          squad: {
+            home: [{ no: 1, name: 'Kaleci', pos: 'KL' }, { no: 10, name: '10 Numara', pos: 'OS' }],
+            away: [{ no: 40, name: 'Kaleci', pos: 'KL' }, { no: 9, name: 'Santrfor', pos: 'FV' }]
+          },
+          ai: {
+            summary: 'Örnek değerlendirme: İç saha baskısı ikinci yarıda skora yansıdı.',
+            scenario: 'Geçiş hücumları ve duran toplar belirleyici.',
+            xg: '1.84 - 1.22',
+            btts: 'Yüksek olasılık (örnek model)'
+          }
+        },
+        {
+          id: 'm2', leagueId: 'pl', dateIdx: 1, status: 'FT', minute: 'MS', time: '18:00',
+          home: 'Arsenal', away: 'Liverpool', homeScore: 1, awayScore: 1, ht: '0-1',
+          stats: { poss: [51, 49], shots: [12, 11], sot: [4, 5], corners: [6, 6], fouls: [9, 10], offsides: [1, 2] },
+          events: [{ min: "27'", type: '⚽', text: 'Gol — Liverpool' }, { min: "74'", type: '⚽', text: 'Gol — Arsenal' }],
+          squad: { home: [{ no: 8, name: 'Kaptan', pos: 'OS' }], away: [{ no: 11, name: 'Kanat', pos: 'FV' }] },
+          ai: { summary: 'Örnek değerlendirme: Dengeli tempo ve yüksek pres.', scenario: 'Orta saha kontrolü puanı getirdi.', xg: '1.41 - 1.48', btts: 'Gerçekleşti' }
+        },
+        {
+          id: 'm3', leagueId: 'll', dateIdx: 2, status: 'NS', minute: '', time: '23:00',
+          home: 'Real Madrid', away: 'Barcelona', homeScore: null, awayScore: null, ht: '-',
+          stats: { poss: [50, 50], shots: [0, 0], sot: [0, 0], corners: [0, 0], fouls: [0, 0], offsides: [0, 0] },
+          events: [],
+          squad: { home: [{ no: 5, name: 'Orta Saha', pos: 'OS' }], away: [{ no: 19, name: 'Kanat', pos: 'FV' }] },
+          ai: { summary: 'Örnek değerlendirme: Maç öncesi veri bekleniyor.', scenario: 'Kanat bire birleri kritik.', xg: 'Bekleniyor', btts: 'Editoryal tahmin' }
+        }
+      ],
+      standings: [
+        { pos: 1, team: 'Galatasaray', p: 17, w: 14, d: 2, l: 1, gf: 42, ga: 14, zone: 'ucl' },
+        { pos: 2, team: 'Fenerbahçe', p: 17, w: 13, d: 2, l: 2, gf: 39, ga: 16, zone: 'ucl' },
+        { pos: 3, team: 'Beşiktaş', p: 17, w: 10, d: 3, l: 4, gf: 29, ga: 19, zone: 'uel' },
+        { pos: 4, team: 'Trabzonspor', p: 17, w: 8, d: 4, l: 5, gf: 25, ga: 21, zone: 'uel' },
+        { pos: 16, team: 'Örnek SK', p: 17, w: 2, d: 4, l: 11, gf: 11, ga: 31, zone: 'rel' }
+      ],
+      transfers: {
+        index: '78 / 100 (Editoryal)',
+        bourse: [
+          { player: 'Genç Kanat A', from: 'Kulüp X', to: 'Galatasaray', pos: 'SLK', age: 21, val: '€14M', pct: '%84 (Tahmin)', status: 'Görüşmeler sürüyor' },
+          { player: 'Stoper B', from: 'Kulüp Y', to: 'Arsenal', pos: 'STP', age: 24, val: '€28M', pct: '%67 (Tahmin)', status: 'İzleniyor' }
+        ],
+        rumors: [
+          { player: 'Orta Saha C', club: 'Fenerbahçe', body: 'Kulis bilgisi: Bonservis yapısı için ilk temas kuruldu.', status: 'Kulis', date: 'Bugün' }
+        ],
+        official: [
+          { player: 'Forvet D', oldClub: 'Kulüp Z', newClub: 'Real Madrid', date: 'Aralık 2026', fee: '€45M', type: 'Bonservis' }
+        ],
+        clubs: {
+          Galatasaray: { in: ['Genç Kanat A (Aday)'], out: ['Kiralık Oyuncu'], rumors: ['Orta Saha gündemi'], history: ['2026 Yaz penceresi'] },
+          Fenerbahçe: { in: ['Stoper Adayı'], out: ['Sözleşme sonu'], rumors: ['Orta Saha C'], history: ['2026 Yaz penceresi'] }
+        }
+      },
+      news: [
+        { id: 'n1', source: '90+Editör', title: 'Transfer borsasında son hareketlilik', date: 'Bugün', pct: '%84 (Tahmin)', body: 'Editoryal not: Doğrulanmamış ihtimaller tahmin olarak etiketlenmiştir.' },
+        { id: 'n2', source: 'Analiz Masası', title: 'Haftanın maçlarında xG ve pres farkları', date: 'Dün', pct: 'Analiz', body: 'Gerçek API anahtarı bağlandığında canlı istatistikler otomatik güncellenir.' }
+      ],
+      menu: {
+        GENEL: ['Çoklu takip', 'Puan hesaplama', 'Kadronu kur', 'Maç avı'],
+        DEĞERLER: ['Piyasa değerleri', 'Takım değerleri', 'Oyuncu maaşları', 'Rekor transferler'],
+        SIRALAMALAR: ['FIFA erkek sıralaması', 'FIFA kadın sıralaması', 'Dünya kulüpleri', 'UEFA ülke puanı', 'UEFA kulüp puanı'],
+        HESAP: ['Bildirimler', 'Bildirim ayarları', 'Ayarlar'],
+        HAKKINDA: ['Hakkımızda', 'Bize ulaşın', 'Gizlilik politikası', 'Kullanıcı sözleşmesi']
+      }
+    };
+
+    let state = loadState();
+    let apiStatus = 'Önbellek / Örnek Veri (API anahtarı istemcide gizlenmedi)';
+
+    function loadState() {
+      try {
+        return { ...DEFAULT_STATE, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') };
+      } catch {
+        return { ...DEFAULT_STATE };
+      }
+    }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    async function fetchSportScoreSafe(endpoint) {
+      const cacheKey = 'sport90_cache_' + endpoint;
+      const cached = sessionStorage.getItem(cacheKey);
+      if (cached) return JSON.parse(cached);
+      try {
+        const res = await fetch(`${API_BASE}${endpoint}`, { signal: AbortSignal.timeout(3500) });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        sessionStorage.setItem(cacheKey, JSON.stringify(data));
+        apiStatus = 'Canlı SportScore API';
+        return data;
+      } catch {
+        return null;
+      }
+    }
+
+    function applyTheme() {
+      document.body.classList.toggle('light', state.theme === 'light');
+    }
+
+    function renderHeaderStrips() {
+      const dates = ['Dün', 'Bugün', 'Yarın', '+2 Gün'];
+      document.getElementById('dateStrip').innerHTML = dates.map((d, i) =>
+        `<button class="chip ${state.dateIdx === i ? 'active' : ''}" data-date="${i}">${d}</button>`
+      ).join('');
+
+      document.getElementById('leagueStrip').innerHTML =
+        `<button class="chip ${state.leagueFilter === 'all' ? 'active' : ''}" data-league="all">Tümü</button>` +
+        DATA.leagues.map(l =>
+          `<button class="chip ${state.leagueFilter === l.id ? 'active' : ''}" data-league="${l.id}">${l.name}</button>`
+        ).join('');
+    }
+
+    function renderMatches() {
+      const filtered = DATA.matches.filter(m =>
+        (state.leagueFilter === 'all' || m.leagueId === state.leagueFilter) &&
+        (state.dateIdx === 1 ? true : m.dateIdx === state.dateIdx)
+      );
+      const groups = DATA.leagues
+        .map(lg => ({ lg, items: filtered.filter(m => m.leagueId === lg.id) }))
+        .filter(g => g.items.length > 0);
+
+      let html = `<div class="notice"><strong>Durum:</strong> ${apiStatus}. Saatler Türkiye (UTC+3) bazlı gösterilir.</div>`;
+      if (!groups.length) {
+        html += `<div class="card"><div class="muted">Seçili filtrede maç bulunamadı.</div></div>`;
+        return html;
+      }
+      html += groups.map(({ lg, items }) => {
+        const collapsed = !!state.collapsedLeagues[lg.id];
+        return `
+          <div class="league-group">
+            <button class="league-head" data-toggle-league="${lg.id}">
+              <span>${lg.country} — ${lg.name}</span>
+              <span>${collapsed ? '+' : '−'}</span>
+            </button>
+            ${collapsed ? '' : items.map(m => {
+              const isFav = state.favorites.matches.includes(m.id);
+              const isLive = m.status === 'LIVE';
+              return `
+                <div class="match-row" data-open-match="${m.id}">
+                  <div class="match-status ${isLive ? 'live' : ''}">
+                    ${isLive ? `● ${m.minute}` : (m.status === 'FT' ? 'MS' : m.time)}
+                    <div class="muted">İY ${m.ht}</div>
+                  </div>
+                  <div class="teams">
+                    <div class="team-line">
+                      <span class="team-left"><span class="crest">${m.home.slice(0,2).toUpperCase()}</span><span class="team-name">${m.home}</span></span>
+                      <span class="score">${m.homeScore ?? '-'}</span>
+                    </div>
+                    <div class="team-line">
+                      <span class="team-left"><span class="crest">${m.away.slice(0,2).toUpperCase()}</span><span class="team-name">${m.away}</span></span>
+                      <span class="score">${m.awayScore ?? '-'}</span>
+                    </div>
+                  </div>
+                  <button class="star-btn ${isFav ? 'active' : ''}" data-fav-match="${m.id}" aria-label="Favori">★</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }).join('');
+      return html;
+    }
+
+    function renderAI() {
+      const m = DATA.matches.find(x => x.id === state.aiMatchId) || DATA.matches[0];
+      return `
+        <div class="card">
+          <div class="row-flex">
+            <h2 class="card-title">Yapay Zekâ Maç Analizi</h2>
+            <span class="pct">Örnek / Editoryal</span>
+          </div>
+          <select class="select" id="aiMatchSelect">
+            ${DATA.matches.map(x => `<option value="${x.id}" ${x.id === m.id ? 'selected' : ''}>${x.home} vs ${x.away}</option>`).join('')}
+          </select>
+        </div>
+        <div class="card">
+          <div class="grid-2">
+            <div class="kpi"><div class="lbl">Gol Beklentisi (xG)</div><div class="val">${m.ai.xg}</div></div>
+            <div class="kpi"><div class="lbl">Karşılıklı Gol</div><div class="val">${m.ai.btts}</div></div>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar-labels"><span>${m.home} %${m.stats.poss[0]}</span><span>Topla Oynama</span><span>%${m.stats.poss[1]} ${m.away}</span></div>
+            <div class="bar"><i style="width:${m.stats.poss[0]}%;background:var(--cyan)"></i><i style="width:${m.stats.poss[1]}%;background:var(--purple)"></i></div>
+          </div>
+          <p class="muted"><strong>Değerlendirme:</strong> ${m.ai.summary}</p>
+          <p class="muted"><strong>Senaryo:</strong> ${m.ai.scenario}</p>
+        </div>
+      `;
+    }
+
+    function renderLeagues() {
+      const subTabs = ['Puan durumu', 'Fikstür', 'Gol krallığı', 'Asist krallığı'];
+      return `
+        <div class="card">
+          <div class="grid-2">
+            <select class="select" id="leagueSelect">
+              ${DATA.leagues.map(l => `<option value="${l.name}" ${state.leagueName === l.name ? 'selected' : ''}>${l.country} — ${l.name}</option>`).join('')}
+            </select>
+            <select class="select" id="seasonSelect">
+              <option ${state.leagueSeason === '2026/27' ? 'selected' : ''}>2026/27</option>
+              <option ${state.leagueSeason === '2025/26' ? 'selected' : ''}>2025/26</option>
+            </select>
+          </div>
+          <div class="h-scroll">
+            ${subTabs.map(t => `<button class="chip ${state.leagueSubTab === t ? 'active' : ''}" data-league-sub="${t}">${t}</button>`).join('')}
+          </div>
+        </div>
+        <div class="card">
+          ${state.leagueSubTab === 'Puan durumu' ? `
+            <table>
+              <thead><tr><th>#</th><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>AV</th><th>P</th></tr></thead>
+              <tbody>
+                ${DATA.standings.map(r => `
+                  <tr class="zone-${r.zone}">
+                    <td>${r.pos}</td>
+                    <td><button class="menu-item" style="padding:2px 4px" data-open-team="${r.team}">${r.team}</button></td>
+                    <td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td>
+                    <td>${r.gf - r.ga}</td><td><strong>${r.p === 17 ? (r.w*3 + r.d) : r.p}</strong></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+            <div class="muted" style="margin-top:8px">Renkler: Turkuaz = ŞL, Mor = Avrupa, Kırmızı = Düşme hattı.</div>
+          ` : `<div class="muted">${state.leagueName} (${state.leagueSeason}) — ${state.leagueSubTab} sekmesi hazır.</div>`}
+        </div>
+      `;
+    }
+
+    function renderTransfers() {
+      const tabs = ['Borsa', 'Kulis', 'Resmî', 'Kulüpler'];
+      let body = '';
+      if (state.transferTab === 'Borsa') {
+        body = DATA.transfers.bourse.map(t => `
+          <div class="card">
+            <div class="row-flex"><strong>${t.player}</strong><span class="pct">${t.pct}</span></div>
+            <div class="muted">${t.from} → ${t.to} · ${t.pos} · ${t.age} yaş · ${t.val}</div>
+            <div style="margin-top:6px">${t.status}</div>
+          </div>
+        `).join('');
+      } else if (state.transferTab === 'Kulis') {
+        body = DATA.transfers.rumors.map(r => `
+          <div class="card">
+            <div class="row-flex"><strong>${r.player} — ${r.club}</strong><span class="muted">${r.date}</span></div>
+            <p style="margin:6px 0 0">${r.body}</p>
+          </div>
+        `).join('');
+      } else if (state.transferTab === 'Resmî') {
+        body = DATA.transfers.official.map(o => `
+          <div class="card">
+            <strong>${o.player}</strong>
+            <div class="muted">${o.oldClub} → ${o.newClub} · ${o.fee} · ${o.type} (${o.date})</div>
+          </div>
+        `).join('');
+      } else {
+        const club = DATA.transfers.clubs[state.selectedClub] || DATA.transfers.clubs.Galatasaray;
+        body = `
+          <div class="card">
+            <select class="select" id="clubSelect">
+              ${Object.keys(DATA.transfers.clubs).map(c => `<option ${c === state.selectedClub ? 'selected' : ''}>${c}</option>`).join('')}
+            </select>
+            <div style="margin-top:10px">
+              <div><strong>Gelen:</strong> ${club.in.join(', ')}</div>
+              <div><strong>Giden:</strong> ${club.out.join(', ')}</div>
+              <div><strong>Kulis:</strong> ${club.rumors.join(', ')}</div>
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div class="card">
+          <div class="row-flex"><h2 class="card-title">TransferFollow</h2><span class="muted">${DATA.transfers.index}</span></div>
+          <div class="h-scroll">
+            ${tabs.map(t => `<button class="chip ${state.transferTab === t ? 'active' : ''}" data-tr-tab="${t}">${t}</button>`).join('')}
+          </div>
+        </div>
+        ${body}
+      `;
+    }
+
+    function renderHighlights() {
+      return DATA.news.map(n => `
+        <div class="card" data-open-news="${n.id}" style="cursor:pointer">
+          <div class="row-flex"><span class="muted">${n.source} · ${n.date}</span><span class="pct">${n.pct}</span></div>
+          <h3 class="card-title" style="margin-top:6px">${n.title}</h3>
+          <div class="muted">${n.body}</div>
+        </div>
+      `).join('');
+    }
+
+    function render() {
+      applyTheme();
+      renderHeaderStrips();
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === state.tab));
+
+      const root = document.getElementById('viewRoot');
+      if (state.tab === 'matches') root.innerHTML = renderMatches();
+      else if (state.tab === 'ai') root.innerHTML = renderAI();
+      else if (state.tab === 'leagues') root.innerHTML = renderLeagues();
+      else if (state.tab === 'transfers') root.innerHTML = renderTransfers();
+      else root.innerHTML = renderHighlights();
+    }
+
+    function openSheet(html) {
+      const sheet = document.getElementById('sheet');
+      sheet.innerHTML = html;
+      sheet.classList.add('open');
+      document.getElementById('backdrop').classList.add('open');
+    }
+    function closeOverlays() {
+      document.getElementById('drawer').classList.remove('open');
+      document.getElementById('sheet').classList.remove('open');
+      document.getElementById('backdrop').classList.remove('open');
+    }
+
+    function openMatchDetail(id) {
+      const m = DATA.matches.find(x => x.id === id);
+      if (!m) return;
+      openSheet(`
+        <div class="row-flex"><strong>${m.home} ${m.homeScore ?? '-'} - ${m.awayScore ?? '-'} ${m.away}</strong><button class="icon-btn" onclick="closeOverlays()">✕</button></div>
+        <div class="muted" style="margin:6px 0">İstatistikler (Topla Oynama: %${m.stats.poss[0]} / %${m.stats.poss[1]} · Şut: ${m.stats.shots[0]} / ${m.stats.shots[1]})</div>
+        ${m.events.map(e => `<div style="padding:6px 0;border-top:1px solid var(--border)">${e.min} ${e.type} ${e.text}</div>`).join('') || '<div class="muted">Henüz olay kaydı yok.</div>'}
+      `);
+    }
+
+    function openTeamProfile(team) {
+      const followed = state.favorites.teams.includes(team);
+      openSheet(`
+        <div class="row-flex">
+          <strong>${team}</strong>
+          <button class="chip ${followed ? 'active' : ''}" id="toggleTeamFollow">${followed ? 'Takip Ediliyor' : 'Takip Et'}</button>
+        </div>
+        <p class="muted" style="margin-top:8px">Genel · Puan Durumu · İstatistik · Fikstür · Kadro sekmeleri bu profilde yer alır.</p>
+      `);
+      document.getElementById('toggleTeamFollow')?.addEventListener('click', () => {
+        if (followed) state.favorites.teams = state.favorites.teams.filter(t => t !== team);
+        else state.favorites.teams.push(team);
+        saveState();
+        openTeamProfile(team);
+      });
+    }
+
+    document.addEventListener('click', e => {
+      const nav = e.target.closest('.nav-btn');
+      if (nav) { state.tab = nav.dataset.tab; saveState(); render(); return; }
+      const dateChip = e.target.closest('[data-date]');
+      if (dateChip) { state.dateIdx = Number(dateChip.dataset.date); saveState(); render(); return; }
+      const leagueChip = e.target.closest('[data-league]');
+      if (leagueChip) { state.leagueFilter = leagueChip.dataset.league; saveState(); render(); return; }
+      const toggleLg = e.target.closest('[data-toggle-league]');
+      if (toggleLg) {
+        const id = toggleLg.dataset.toggleLeague;
+        state.collapsedLeagues[id] = !state.collapsedLeagues[id];
+        saveState(); render(); return;
+      }
+      const favBtn = e.target.closest('[data-fav-match]');
+      if (favBtn) {
+        e.stopPropagation();
+        const id = favBtn.dataset.favMatch;
+        if (state.favorites.matches.includes(id)) state.favorites.matches = state.favorites.matches.filter(x => x !== id);
+        else state.favorites.matches.push(id);
+        saveState(); render(); return;
+      }
+      const matchRow = e.target.closest('[data-open-match]');
+      if (matchRow) { openMatchDetail(matchRow.dataset.openMatch); return; }
+      const teamBtn = e.target.closest('[data-open-team]');
+      if (teamBtn) { openTeamProfile(teamBtn.dataset.openTeam); return; }
+      const trTab = e.target.closest('[data-tr-tab]');
+      if (trTab) { state.transferTab = trTab.dataset.trTab; saveState(); render(); return; }
+      const lgSub = e.target.closest('[data-league-sub]');
+      if (lgSub) { state.leagueSubTab = lgSub.dataset.leagueSub; saveState(); render(); return; }
+      const newsCard = e.target.closest('[data-open-news]');
+      if (newsCard) {
+        const n = DATA.news.find(x => x.id === newsCard.dataset.openNews);
+        if (n) openSheet(`<div class="row-flex"><strong>${n.title}</strong><button class="icon-btn" onclick="closeOverlays()">✕</button></div><p class="muted">${n.source} · ${n.date}</p><p>${n.body}</p>`);
+      }
+    });
+
+    document.addEventListener('change', e => {
+      if (e.target.id === 'aiMatchSelect') { state.aiMatchId = e.target.value; saveState(); render(); }
+      if (e.target.id === 'leagueSelect') { state.leagueName = e.target.value; saveState(); render(); }
+      if (e.target.id === 'seasonSelect') { state.leagueSeason = e.target.value; saveState(); render(); }
+      if (e.target.id === 'clubSelect') { state.selectedClub = e.target.value; saveState(); render(); }
+    });
+
+    document.getElementById('openMenuBtn').onclick = () => {
+      document.getElementById('drawerContent').innerHTML = Object.entries(DATA.menu).map(([cat, items]) =>
+        `<div class="menu-cat">${cat}</div>` + items.map(it => `<button class="menu-item" onclick="closeOverlays()">${it}</button>`).join('')
+      ).join('');
+      document.getElementById('drawer').classList.add('open');
+      document.getElementById('backdrop').classList.add('open');
+    };
+    document.getElementById('closeDrawerBtn').onclick = closeOverlays;
+    document.getElementById('backdrop').onclick = closeOverlays;
+    document.getElementById('themeBtn').onclick = () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; saveState(); render(); };
+    document.getElementById('searchBtn').onclick = () => {
+      openSheet(`
+        <div class="row-flex"><strong>Ara</strong><button class="icon-btn" onclick="closeOverlays()">✕</button></div>
+        <input class="input" id="searchInput" placeholder="Takım veya lig ara..." style="margin-top:10px" />
+        <div id="searchResults" style="margin-top:10px"></div>
+      `);
+      const inp = document.getElementById('searchInput');
+      inp.oninput = () => {
+        const q = inp.value.toLowerCase().trim();
+        const hits = DATA.matches.filter(m => (m.home + m.away).toLowerCase().includes(q));
+        document.getElementById('searchResults').innerHTML = hits.map(m =>
+          `<button class="menu-item" onclick="closeOverlays();openMatchDetail('${m.id}')">${m.home} vs ${m.away}</button>`
+        ).join('') || '<div class="muted">Sonuç yok.</div>';
+      };
+      inp.dispatchEvent(new Event('input'));
+    };
+    document.getElementById('notifBtn').onclick = () => {
+      openSheet(`
+        <div class="row-flex"><strong>Bildirimler & Tercihler</strong><button class="icon-btn" onclick="closeOverlays()">✕</button></div>
+        <div class="muted" style="margin-top:8px">Favori maçlar: ${state.favorites.matches.length} · Takip edilen takımlar: ${state.favorites.teams.length}</div>
+        <p style="margin-top:10px">Maç başladı, gol, maç sonu ve transfer bildirimleri aktif.</p>
+      `);
+    };
+
+    render();
+    fetchSportScoreSafe('/matches');
+  </script>
+</body>
+</html>

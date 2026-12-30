@@ -1,0 +1,9 @@
+{
+  "name": "90+SPORT",
+  "short_name": "90+SPORT",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#060b14",
+  "theme_color": "#060b14",
+  "orientation": "portrait"
+}
